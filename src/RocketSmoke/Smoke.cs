@@ -26,11 +26,11 @@ namespace RocketSmoke
     /// that draws exhaust), how much smoke each fuel makes and of what colour, and hiding the game's own
     /// smoke while ours is drawn.
     ///
-    /// It needs Volumetric Explosions 0.4 or later, and does nothing without it but say so.
+    /// It needs Volumetric Explosions 0.13 or later, and does nothing without it but say so.
     /// </summary>
     static class Smoke
     {
-        public const string Version = "0.5.0";
+        public const string Version = "0.6.0";
 
         public static Mod Page;
         public static Toggle On, Hide, Trails, Deluge;
@@ -57,7 +57,7 @@ namespace RocketSmoke
             Much = Page.Slider("much", "How much", 1f, 0.3f, 2.5f, "", 2, "How much smoke the engines make.");
             Fine(true);
             SolidMuch = Page.Slider("solid", "From solid boosters", 1f, 0f, 3f, "x", 2, "How much smoke a solid booster makes, against as installed (thick, white, and it stays): 0, none.");
-            LiquidMuch = Page.Slider("liquid", "From liquid engines", 1f, 0f, 3f, "x", 2, "How much smoke every other rocket engine makes, against as installed (kerosene's thin grey-brown, hydrogen's little white steam, the brown haze of fuels that keep): 0, none.");
+            LiquidMuch = Page.Slider("liquid", "From liquid engines", 1f, 0f, 3f, "x", 2, "How much smoke every other rocket engine makes, against as installed (kerosene's thin pale streak, hydrogen's little white steam, the brown haze of fuels that keep): 0, none.");
             DampMuch = Page.Slider("damp", "Cloud in damp air", 1f, 0f, 3f, "x", 2, "How much more of a white cloud the exhaust is where the air is nearly saturated (the weather mod's, through Volumetric Explosions), for the water in it: 0, none.");
             Fine(false);
             Hangs = Page.Slider("hangs", "How long it hangs", 1f, 0.3f, 3f, "", 2, "How long the smoke stays in the air. Longer costs more: there is more of it at once.");
@@ -83,6 +83,12 @@ namespace RocketSmoke
         /// liquid-fuelled rocket was a solid booster's in the wrong colour. A kerosene engine's exhaust is carbon dioxide and
         /// water with a little soot, a hydrogen engine's water alone: seen where the air is damp or cold enough to make cloud
         /// of the water (see Wetted and Frozen, which go by `Water`, as much as before), and on the pad as steam.)
+        /// (And since 2026-11-23 kerosene's is half what it was before that, and grey-white, not grey-brown. The owner: "why is
+        /// there no smoke once the rocket leaves the launch pad, or nearly none at all". NASA's film of Demo-2 from the
+        /// tracking cameras (its isolated views, 8:48 and 8:52 in) shows a Falcon 9 in dry air leaving a faint pale streak
+        /// behind its flame, and a few seconds on, in damp air, a thick white trail; at a twentieth of a solid booster's ours,
+        /// filmed from 2.5 km, was a hairline high up and nothing near the ground. A kerosene trail is mostly the water in the
+        /// exhaust, condensed, with a little soot greying it (Ryan et al. 2022: 300 g of water a kilogram of propellant).)
         /// </remarks>
         public static void Of(Fuel fuel, out float amount, out float shade, out float warm, out float lasts, out int tint)
         {
@@ -90,8 +96,8 @@ namespace RocketSmoke
             {
                 // Solid propellant: thick, white with a little grey in it, and it stays.
                 case Fuel.Solid: amount = 1f; shade = 0.82f; warm = 0.06f; lasts = 16f; tint = 1; break;
-                // Kerosene: a faint grey-brown haze of soot.
-                case Fuel.Kerosene: amount = 0.05f; shade = 0.42f; warm = 0.3f; lasts = 9f; tint = 0; break;
+                // Kerosene: a faint pale streak, its water greyed a little by soot.
+                case Fuel.Kerosene: amount = 0.13f; shade = 0.66f; warm = 0.12f; lasts = 9f; tint = 0; break;
                 // Hydrogen: water, and nothing else: nothing to see in dry air.
                 case Fuel.Hydrogen: amount = 0.01f; shade = 0.85f; warm = 0f; lasts = 5f; tint = 4; break;
                 case Fuel.Methane: amount = 0.02f; shade = 0.6f; warm = 0.1f; lasts = 5f; tint = 4; break;
@@ -136,6 +142,7 @@ namespace RocketSmoke
             public bool Jet;                   // (since 0.3.0) it breathes air: no smoke of its own, but a trail where the air is cold enough (see Contrail)
             public readonly List<Transform> Nozzles = new List<Transform>();
             public readonly List<float> Rims = new List<float>(), Radii = new List<float>();
+            public readonly List<float> Shares = new List<float>();       // (since 0.6.0) each nozzle's share of the engine's thrust
             public bool Measured;
             public float Seen;                 // when its smoke was last taken
             public bool Hid;                   // whether the game's own smoke for it is hidden just now
@@ -166,9 +173,9 @@ namespace RocketSmoke
         {
             // (Everything that names the other mod is in Feed, and Feed is not touched unless that mod is there: so this one
             // loads, and can say what is missing, where it is not.)
-            if (!Installed()) { Why = "Rocket Smoke needs the Volumetric Explosions mod (0.4 or later), which is not installed: the game's own smoke is left."; Smoke.Log(Why); return; }
+            if (!Installed()) { Why = "Rocket Smoke needs the Volumetric Explosions mod (0.13 or later), which is not installed: the game's own smoke is left."; Smoke.Log(Why); return; }
             try { Feed.Hook(Asked); hooked = true; }
-            catch (Exception ex) { Why = "Rocket Smoke needs Volumetric Explosions 0.4 or later: the one installed is older (" + ex.GetType().Name + ")."; Smoke.Log(Why); }
+            catch (Exception ex) { Why = "Rocket Smoke needs Volumetric Explosions 0.13 or later: the one installed is older (" + ex.GetType().Name + ")."; Smoke.Log(Why); }
             // (the nozzles measured by Keystone ahead of the lift-off, not at it: see Keystone's Engines.MeasureAhead)
             if (hooked) try { AskAhead(); } catch (Exception) { }
         }
@@ -371,6 +378,12 @@ namespace RocketSmoke
             float much = (float)Smoke.Much, hangs = (float)Smoke.Hangs;
             int burning = 0, trailing = 0;
             deluged = 0;
+            // (Since 0.6.0, with Volumetric Explosions 0.13 or later where its simulated air runs: each nozzle said by what goes
+            // through it, and the air there works the smoke out for itself: how much there is of it, what the pad's water makes of
+            // it, how it rolls out and rises. What this mod then decides is which engines, how much against the usual, and whether
+            // the pad has water; the figures below for how each fuel's smoke looks are for where that air does not run.)
+            bool simulated = Simulated();
+            if (simulated) try { Feed.Air(Smoke.Deluge == null || Smoke.Deluge, hangs, Smoke.Times(Smoke.SteamMuch)); } catch (Exception) { simulated = false; fluid = -1; }
             // (the pads looked for once a scene and when another craft is taken over: a search of the whole scene is a hitch, not to be
             // made on a timer, least of all round a lift-off; but again every few seconds early in a scene while none is found, as
             // the space centre may still be coming in)
@@ -386,6 +399,10 @@ namespace RocketSmoke
                 {
                     // (its smoke is given back a moment after it stops: the last of ours is still coming out of the flame)
                     if (e.Hid && now - e.Seen > 0.5f) Show(e, running <= 0.02f ? "stopped" : v == null ? "no ship" : "packed");
+                    // (the simulated air told that the craft being flown, standing on the ground, has an engine that may be lit: the
+                    // air about it is made ready before the lift-off, not at it)
+                    if (simulated && !e.Jet && v != null && !v.packed && v == FlightGlobals.ActiveVessel && v.LandedOrSplashed)
+                        Feed.Nozzle(e.Part.transform.position, -(Vector3)v.upAxis, v.srf_velocity, 0f, 2500f, Code(e.Fuel), 1f, true);
                     continue;
                 }
                 if (!e.Measured) Measure(e);
@@ -420,6 +437,29 @@ namespace RocketSmoke
                 }
                 Smoke.Of(e.Fuel, out float amount, out float shade, out float warm, out float lasts, out int tint);
                 float liquidMuch = Smoke.Times(e.Fuel == Fuel.Solid ? Smoke.SolidMuch : Smoke.LiquidMuch), water = Smoke.Water(e.Fuel) * liquidMuch;
+                if (simulated)
+                {
+                    // (what goes through the engine: its thrust over its exhaust's speed, shared among its nozzles as its thrust is)
+                    float speed = e.Module.realIsp * 9.80665f, flow = speed > 1f ? e.Module.finalThrust * 1000f / speed : 0f;
+                    bool laid = false;
+                    if (flow > 0.001f)
+                        for (int n = 0; n < e.Nozzles.Count; n++)
+                        {
+                            float share = n < e.Shares.Count ? e.Shares[n] : 1f / e.Nozzles.Count;
+                            if (share <= 0f) continue;
+                            Transform nozzle = e.Nozzles[n];
+                            laid |= Feed.Nozzle(nozzle.position + nozzle.forward * e.Rims[n], nozzle.forward, v.srf_velocity, flow * share, speed, Code(e.Fuel), much * liquidMuch, v == FlightGlobals.ActiveVessel);
+                        }
+                    if (laid)
+                    {
+                        burning++;
+                        e.Seen = now;
+                        if (Smoke.Hide && !e.Hid) HideTheirs(e);
+                        else if (!Smoke.Hide && e.Hid) Show(e, "hiding off");
+                    }
+                    else if (e.Hid && now - e.Seen > 0.5f) Show(e, "not taken");
+                    continue;
+                }
                 amount *= liquidMuch;
                 // (and high up, in air cold enough, the water in it freezes: the trail turns white ice, thicker to see and slower to go)
                 float ice = Frozen(v, rim, e.Fuel);
@@ -469,9 +509,11 @@ namespace RocketSmoke
         /// burns partly to water (hydrogen to nothing else), let out as vapour hotter than boiling. Mixing into dry air it stays
         /// vapour and is not seen; mixing into air near saturation, the mix passes through saturation on the way down to the air's
         /// warmth, and the water condenses into a white cloud of droplets that lasts as long as the air keeps it from drying (the
-        /// white trail a hydrogen engine leaves on a humid morning, and none on a dry one). From about four fifths humidity
+        /// white trail a hydrogen engine leaves on a humid morning, and none on a dry one). From about seven tenths humidity
         /// (the weather mod's, through Volumetric Explosions; without one, nothing), by the share of the exhaust that is water.
-        /// Below the ice of the cold air higher up (see Frozen), which takes over there.
+        /// Below the ice of the cold air higher up (see Frozen), which takes over there. (From four fifths until 2026-11-23: a
+        /// Falcon 9 in NASA's film of Demo-2 turned its trail thick and white some way below the cloud, where the air under a
+        /// cloud's base is that damp, a few hundred metres lower than four fifths reaches.)
         /// </summary>
         float Wetted(Vector3 at, Fuel fuel)
         {
@@ -479,7 +521,31 @@ namespace RocketSmoke
             float rh = DampAt(at);
             if (rh < 0f) return 0f;
             float water = fuel == Fuel.Hydrogen ? 1f : fuel == Fuel.Methane ? 0.67f : fuel == Fuel.Kerosene ? 0.5f : fuel == Fuel.Solid ? 0.35f : fuel == Fuel.Storable ? 0.35f : fuel == Fuel.Mono ? 0.3f : 0f;
-            return water * Mathf.SmoothStep(0f, 1f, (rh - 0.78f) / 0.2f);
+            return water * Mathf.SmoothStep(0f, 1f, (rh - 0.72f) / 0.24f);
+        }
+
+        /// <summary>What an engine burns, as the explosions mod's Nozzle.fuel has it.</summary>
+        static int Code(Fuel fuel)
+        {
+            switch (fuel)
+            {
+                case Fuel.Solid: return 1;
+                case Fuel.Mono: return 2;
+                case Fuel.Hydrogen: return 4;
+                case Fuel.Methane: return 5;
+                case Fuel.Storable: return 6;
+                default: return 0;
+            }
+        }
+
+        // (whether the explosions mod installed has a simulated air, and it is running: asked every frame, of one that has;
+        // an older one has no such thing, and the method that names it fails, once)
+        static int fluid;
+        static bool Simulated()
+        {
+            if (fluid < 0) return false;
+            try { return Feed.Simulated(); }
+            catch (Exception) { fluid = -1; return false; }
         }
 
         int deluged;
@@ -545,7 +611,7 @@ namespace RocketSmoke
                 float guess = Engines.Guess(e.Module, share), radius = guess, at = 0f;
                 try { if (!Engines.Mouth(e.Part, nozzle, all, guess, out radius, out at)) { radius = guess; at = 0f; } }
                 catch (Exception) { radius = guess; at = 0f; }
-                e.Nozzles.Add(nozzle); e.Radii.Add(radius); e.Rims.Add(at);
+                e.Nozzles.Add(nozzle); e.Radii.Add(radius); e.Rims.Add(at); e.Shares.Add(share);
             }
         }
 
@@ -646,6 +712,22 @@ namespace RocketSmoke
         public static void Hook(Action asked) { VolumetricExplosions.Sources.Asked += asked; }
         public static void Unhook(Action asked) { VolumetricExplosions.Sources.Asked -= asked; }
         public static bool Ready() => VolumetricExplosions.Sources.Ready;
+
+        /// <summary>(Volumetric Explosions 0.13 or later: whether its simulated air is running. An older one has none, and this throws.)</summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        public static bool Simulated() => VolumetricExplosions.Sources.Simulated;
+
+        /// <summary>(The same.) Whether the pad has water, how long smoke hangs against the usual, and how much water the pad pours against the usual.</summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        public static void Air(bool padWater, float hangs, float steam) { VolumetricExplosions.Sources.PadWater = padWater; VolumetricExplosions.Sources.Hangs = hangs; VolumetricExplosions.Sources.Steam = steam; }
+
+        /// <summary>(The same.) One nozzle this frame, by what goes through it: see the explosions mod's Nozzle.</summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        public static bool Nozzle(Vector3 rim, Vector3 along, Vector3d going, float flow, float speed, int fuel, float smoke, bool flown)
+        {
+            var nozzle = new VolumetricExplosions.Nozzle { rim = (Vector3d)rim, along = (Vector3d)along, going = going, flow = flow, speed = speed, fuel = fuel, smoke = smoke, flown = flown };
+            return VolumetricExplosions.Sources.Flowing(nozzle);
+        }
 
         /// <summary>(Volumetric Explosions 0.8 or later: how damp the weather mod says the air is there, 0 to 1; less than nothing where none says.)</summary>
         public static float Damp(Vector3 at, double ut)

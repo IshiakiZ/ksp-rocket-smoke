@@ -8,7 +8,7 @@ the smoke of the Volumetric Explosions mod, fed by engines instead of by a blast
 INSTALL
   This mod needs two others, each a separate download:
     Keystone 0.11 or later, the base it stands on:  https://spacedock.info/mod/4665/Keystone
-    Volumetric Explosions 0.8 or later, which makes and draws the smoke:  https://spacedock.info/mod/4669/Volumetric%20Explosions
+    Volumetric Explosions 0.13 or later, which makes and draws the smoke:  https://spacedock.info/mod/4669/Volumetric%20Explosions
   Copy their folders (Keystone and VolumetricExplosions) into your KSP's GameData folder,
   and the RocketSmoke folder from this download beside them, and start the game. Without both
   the game does not load this mod. One copy of each serves every mod that uses it. To remove
@@ -18,7 +18,8 @@ USE
   Nothing to do: every rocket engine leaves its smoke where there is air to hold it. Its
   settings (how much, how long it hangs, and switching it off) are in the Keystone window:
   the keystone button on the game's toolbar, or Option-K on a Mac and Alt-K elsewhere. Then
-  turn to Rocket Smoke.
+  turn to Rocket Smoke. Where Volumetric Explosions' simulated air draws the smoke, every
+  setting acts but "Cloud in damp air", which that air works out for itself.
 
 BESIDE OTHER MODS
   While its smoke is drawn for an engine, the smoke the game draws for that engine is hidden,
@@ -27,9 +28,18 @@ BESIDE OTHER MODS
   and engines that burn something it does not know keep the smoke they had.
 
 WHERE IT WORKS
-  Made and tried on a Mac, and tried on Windows 11. The smoke is drawn by Volumetric
-  Explosions' shaders, packed for the game's OpenGL (a Mac, Linux) and built for Direct3D
-  (Windows); nobody has run it on Linux yet. Where that mod cannot draw a volume, this one
-  says so in its settings and leaves the game's smoke as it is.
+  Made and tried on Windows 11 with the game on Direct3D 11, where Volumetric Explosions
+  works the smoke out as moving air on the graphics card (its simulated air), on one
+  computer (an NVIDIA RTX 4080 SUPER at 1280 x 720); not on a laptop or any other card. On
+  OpenGL (a Mac, Linux, or Windows started with -force-glcore), on a card too slow for that
+  air, or with it switched off, that mod draws the smoke as particles, as it did before
+  0.6.0: untried with this version (a Mac last with 0.3.0), and nobody has run it on Linux.
+  Where that mod cannot draw a volume either, this one says so in its settings and leaves
+  the game's smoke as it is.
+
+FEEDBACK
+  Keystone 0.12.0 or later has a Send feedback button at the foot of its window's list (and
+  Feedback on this mod's page there): it sends a bug, an idea or a question straight to
+  the author. Or open an issue at the address below.
 
 Everything else: https://github.com/IshiakiZ/ksp-rocket-smoke
