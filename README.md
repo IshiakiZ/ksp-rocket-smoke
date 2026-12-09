@@ -3,9 +3,9 @@
 A rocket's smoke as a true volume: it rolls out of the launch pad's trench at lift-off, climbs after the rocket in a
 column, hangs and drifts in the wind, and is lit by the sun and by the flame.
 
-![Smoke coming out of the two ends of the launch pad's trench at lift-off, the deluge boiling into billows from close by, the billows left over the pad after the launch, and a launch at night](src/RocketSmoke/img/rocket-smoke.jpg)
+![The shuttle climbing out of its own cloud at lift-off, its exhaust boiling into billows from close by, the cloud towering over the pad seconds on, and a launch at night lit by the flame](src/RocketSmoke/img/rocket-smoke.jpg)
 
-![Lift-off: the pad's water deluge boiling into white billows, smoke out of both ends of the trench, the billows left drifting over the pad](src/RocketSmoke/img/rocket-smoke-liftoff.gif)
+![Lift-off: the shuttle's boosters light, the smoke boils out over the pad and the shuttle climbs out of its own cloud](src/RocketSmoke/img/rocket-smoke-liftoff.gif)
 
 For Kerbal Space Program 1.12.x. **Needs two other mods**, each a separate download, and does not load without both:
 [Keystone](https://github.com/IshiakiZ/ksp-keystone) 0.11 or later ([on SpaceDock](https://spacedock.info/mod/4665/Keystone)) and
