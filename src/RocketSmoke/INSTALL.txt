@@ -19,7 +19,7 @@ USE
   settings (how much, how long it hangs, and switching it off) are in the Keystone window:
   the keystone button on the game's toolbar, or Option-K on a Mac and Alt-K elsewhere. Then
   turn to Rocket Smoke. Where Volumetric Explosions' simulated air draws the smoke, every
-  setting acts but "Cloud in damp air", which that air works out for itself.
+  setting acts but "Extra in humid air", which that air works out for itself.
 
 BESIDE OTHER MODS
   While its smoke is drawn for an engine, the smoke the game draws for that engine is hidden,

@@ -4,7 +4,7 @@ Launch smoke that rolls over the pad, climbs with the rocket and drifts in the w
 
 <picture><source type="image/avif" srcset="src/RocketSmoke/img/rocket-smoke-liftoff.avif"><img alt="The shuttle lifting off" src="src/RocketSmoke/img/rocket-smoke-liftoff.webp"></picture>
 
-**Download:** [0.6.0](https://github.com/IshiakiZ/ksp-rocket-smoke/releases/latest) · [0.7.0 pre-release](https://github.com/IshiakiZ/ksp-rocket-smoke/releases/tag/v0.7.0-pre.1) · [SpaceDock](https://spacedock.info/mod/4681)
+**Download:** [0.7.0 (pre-release)](https://github.com/IshiakiZ/ksp-rocket-smoke/releases/latest) · [SpaceDock](https://spacedock.info/mod/4681)
 
 | Without my mods | With my mods |
 | --- | --- |

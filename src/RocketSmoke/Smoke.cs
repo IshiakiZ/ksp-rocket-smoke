@@ -30,7 +30,7 @@ namespace RocketSmoke
     /// </summary>
     static class Smoke
     {
-        public const string Version = "0.6.0";
+        public const string Version = "0.7.0";
 
         public static Mod Page;
         public static Toggle On, Hide, Trails, Deluge;
@@ -52,24 +52,24 @@ namespace RocketSmoke
         public static void Setup()
         {
             if (Page != null && Kit.Find("Rocket Smoke") == Page) return;
-            Page = Kit.Register("Rocket Smoke", Version, "The smoke of a rocket's engines as real smoke: it rolls out over the pad, takes the light, leans with the wind, and hangs where the rocket has been.");
-            On = Page.Toggle("on", "Rocket smoke", true, "Off: the smoke the game draws.");
-            Much = Page.Slider("much", "How much", 1f, 0.3f, 2.5f, "", 2, "How much smoke the engines make.");
+            Page = Kit.Register("Rocket Smoke", Version, "Realistic engine smoke.");
+            On = Page.Toggle("on", "Rocket smoke", true);
+            Much = Page.Slider("much", "Amount", 1f, 0.3f, 2.5f, "", 2);
             Fine(true);
-            SolidMuch = Page.Slider("solid", "From solid boosters", 1f, 0f, 3f, "x", 2, "How much smoke a solid booster makes, against as installed (thick, white, and it stays): 0, none.");
-            LiquidMuch = Page.Slider("liquid", "From liquid engines", 1f, 0f, 3f, "x", 2, "How much smoke every other rocket engine makes, against as installed (kerosene's thin pale streak, hydrogen's little white steam, the brown haze of fuels that keep): 0, none.");
-            DampMuch = Page.Slider("damp", "Cloud in damp air", 1f, 0f, 3f, "x", 2, "How much more of a white cloud the exhaust is where the air is nearly saturated (the weather mod's, through Volumetric Explosions), for the water in it: 0, none.");
+            SolidMuch = Page.Slider("solid", "Solid boosters", 1f, 0f, 3f, "x", 2);
+            LiquidMuch = Page.Slider("liquid", "Liquid engines", 1f, 0f, 3f, "x", 2);
+            DampMuch = Page.Slider("damp", "Extra in humid air", 1f, 0f, 3f, "x", 2);
             Fine(false);
-            Hangs = Page.Slider("hangs", "How long it hangs", 1f, 0.3f, 3f, "", 2, "How long the smoke stays in the air. Longer costs more: there is more of it at once.");
+            Hangs = Page.Slider("hangs", "Smoke lasts", 1f, 0.3f, 3f, "", 2, "Lower is faster");
             try { Faster(); } catch (Exception) { }             // (what "every mod set for speed" sets here; not with a Keystone older than 0.9.0)
-            Hide = Page.Toggle("hide", "Hide the game's own smoke", true, "While an engine's smoke is drawn by this mod, the smoke the game draws for it is hidden.");
-            Trails = Page.Toggle("trails", "Jets' trails", true, "High up, where the air is cold enough, a jet leaves a white trail of ice behind it, which lingers where the air is damp (with the Natural Weather mod, as the weather says).");
+            Hide = Page.Toggle("hide", "Hide stock smoke", true);
+            Trails = Page.Toggle("trails", "Contrails", true);
             Fine(true);
-            TrailMuch = Page.Slider("trail", "How thick jets' trails are", 1f, 0f, 3f, "x", 2, "How thick a jet's white trail of ice is, against as installed: 0, none.");
+            TrailMuch = Page.Slider("trail", "Contrail thickness", 1f, 0f, 3f, "x", 2);
             Fine(false);
-            Deluge = Page.Toggle("deluge", "The pad's water deluge", true, "As at real launch pads, water is poured under a rocket lifting off, and its flame boils it away: the white billows round a launch are mostly that steam.");
+            Deluge = Page.Toggle("deluge", "Launch pad water", true);
             Fine(true);
-            SteamMuch = Page.Slider("steam", "How much steam off the pad's water", 1f, 0f, 3f, "x", 2, "How much steam the deluge's water boils into under a rocket lifting off, against as installed: 0, none (the water is left out).");
+            SteamMuch = Page.Slider("steam", "Steam amount", 1f, 0f, 3f, "x", 2);
             Fine(false);
         }
 
@@ -157,7 +157,7 @@ namespace RocketSmoke
         }
 
         readonly List<Engine> engines = new List<Engine>();
-        readonly HashSet<ModuleEngines> known = new HashSet<ModuleEngines>();
+        readonly Dictionary<ModuleEngines, int> known = new Dictionary<ModuleEngines, int>();       // (each engine looked at, and what it burned then: Takes)
         float lookAt;
         int smoking;
         bool hooked, broken;
@@ -173,9 +173,9 @@ namespace RocketSmoke
         {
             // (Everything that names the other mod is in Feed, and Feed is not touched unless that mod is there: so this one
             // loads, and can say what is missing, where it is not.)
-            if (!Installed()) { Why = "Rocket Smoke needs the Volumetric Explosions mod (0.13 or later), which is not installed: the game's own smoke is left."; Smoke.Log(Why); return; }
+            if (!Installed()) { Why = "Needs Volumetric Explosions"; Smoke.Log(Why); return; }
             try { Feed.Hook(Asked); hooked = true; }
-            catch (Exception ex) { Why = "Rocket Smoke needs Volumetric Explosions 0.13 or later: the one installed is older (" + ex.GetType().Name + ")."; Smoke.Log(Why); }
+            catch (Exception ex) { Why = "Update Volumetric Explosions (" + ex.GetType().Name + ")"; Smoke.Log(Why); }
             // (the nozzles measured by Keystone ahead of the lift-off, not at it: see Keystone's Engines.MeasureAhead)
             if (hooked) try { AskAhead(); } catch (Exception) { }
         }
@@ -200,7 +200,7 @@ namespace RocketSmoke
 
         void Panel()
         {
-            GUILayout.Label(Why.Length > 0 ? Why : Report, Host.Small);
+            if (Why.Length > 0) GUILayout.Label(Why, Host.Small);
         }
 
         static void Show(Engine e, string why)
@@ -250,10 +250,41 @@ namespace RocketSmoke
                 for (Transform t = r.transform; t != null && t != e.Part.transform; t = t.parent)
                     if (t.name.IndexOf("smoke", StringComparison.OrdinalIgnoreCase) >= 0) { smoke = true; break; }
                 if (!smoke) continue;
+                // (a small part without physics of its own hangs under the part it is on: its smoke is not this engine's)
+                Part of = r.GetComponentInParent<Part>();
+                if (of != null && of != e.Part) continue;
                 r.forceRenderingOff = true;
                 e.Hidden.Add(r);
             }
         }
+
+        /// <summary>
+        /// (Since 2026-12-27.) What an engine burns and where it lets it out, as one number: it changes when a part is switched while it
+        /// stands or flies (B9 Part Switch's variants, Real Fuels' configurations), which gives the same engine other propellants or
+        /// other nozzles. Until then an engine was looked at once, and kept the smoke of the variant it was first seen with.
+        /// </summary>
+        static int Takes(ModuleEngines e)
+        {
+            unchecked
+            {
+                int h = 17;
+                if (e.propellants != null) foreach (Propellant p in e.propellants) h = h * 31 + (p != null ? p.id : 0);
+                foreach (Transform t in e.thrustTransforms) h = h * 31 + (t == null ? 1 : t.gameObject.activeInHierarchy ? t.GetInstanceID() : 2);
+                return h;
+            }
+        }
+
+        // (engines gone from the scene, out of the list: a destroyed one is Unity's null, not C#'s)
+        static readonly List<ModuleEngines> lost = new List<ModuleEngines>();
+        void Lose()
+        {
+            lost.Clear();
+            foreach (KeyValuePair<ModuleEngines, int> k in known) if (k.Key == null) lost.Add(k.Key);
+            foreach (ModuleEngines e in lost) known.Remove(e);
+        }
+
+        // (in a method of its own: written in Find's loop, its closure was made anew for every module of every part looked at, needed or not)
+        void Drop(ModuleEngines module) => engines.RemoveAll(e => { if (e.Module != module) return false; Show(e, "switched"); return true; });
 
         void Find()
         {
@@ -266,8 +297,14 @@ namespace RocketSmoke
                     for (int m = 0; m < part.Modules.Count; m++)
                     {
                         ModuleEngines module = part.Modules[m] as ModuleEngines;
-                        if (module == null || known.Contains(module) || module.thrustTransforms == null || module.thrustTransforms.Count == 0) continue;
-                        known.Add(module);
+                        if (module == null || module.thrustTransforms == null || module.thrustTransforms.Count == 0) continue;
+                        int takes = Takes(module);
+                        if (known.TryGetValue(module, out int was))
+                        {
+                            if (was == takes) continue;
+                            Drop(module);
+                        }
+                        known[module] = takes;
                         Fuel fuel = Engines.Burns(module, part.partInfo != null ? part.partInfo.name : null);
                         Smoke.Of(fuel, out float amount, out _, out _, out _, out _);
                         bool jet = fuel == Fuel.None && Breathes(module);
@@ -283,7 +320,7 @@ namespace RocketSmoke
                 if (e.Module != null) known.Remove(e.Module);
                 return true;
             });
-            known.RemoveWhere(m => m == null);
+            Lose();
         }
 
         /// <summary>Whether an engine breathes the air (a jet, or a RAPIER breathing): what it burns it takes in from round it.</summary>
