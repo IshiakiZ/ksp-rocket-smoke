@@ -26,7 +26,7 @@ Launch smoke that rolls over the pad, climbs with the rocket and drifts in the w
 | --- | --- | --- |
 | <picture><source type="image/avif" srcset="src/RocketSmoke/img/rocket-smoke-far.avif"><img alt="From the side" src="src/RocketSmoke/img/rocket-smoke-far.webp"></picture> | <picture><source type="image/avif" srcset="src/RocketSmoke/img/rocket-smoke-night.avif"><img alt="At night" src="src/RocketSmoke/img/rocket-smoke-night.webp"></picture> | <picture><source type="image/avif" srcset="src/RocketSmoke/img/rocket-smoke-wind.avif"><img alt="In strong wind" src="src/RocketSmoke/img/rocket-smoke-wind.webp"></picture> |
 
-*Filmed with the 0.7.0 pre-release. All eight of my mods are on, with Scatterer, EVE and TUFX.*
+*Filmed with the 0.7.0 pre-release and all eight of my mods on, with Scatterer, EVE and TUFX.*
 
 ## You need
 
@@ -46,9 +46,9 @@ Press Alt+K: how much smoke, how long it stays, and whether the game's own smoke
 
 ## Good to know
 
-* I can only test on one PC: Windows 11 with an RTX 4080 Super. Tell me how it runs on yours.
-* It's heavy. [How fast it runs](https://github.com/IshiakiZ/ksp-volumetric-explosions#speed)
-* Rocket engines only. In very thin air (above about 26 km on Kerbin), you see the game's own smoke instead.
+* I can only test on one PC (Windows 11 with an RTX 4080 Super), so tell me how it runs on yours.
+* It's heavy, and [this is how fast it runs](https://github.com/IshiakiZ/ksp-volumetric-explosions#speed).
+* It's for rocket engines only, and in very thin air (above about 26 km on Kerbin) you see the game's own smoke instead.
 
 ## Feedback
 
@@ -58,4 +58,4 @@ More in the [wiki](https://github.com/IshiakiZ/ksp-rocket-smoke/wiki).
 
 ## License
 
-[CC BY 4.0](LICENSE). Use it, change it and share it, as long as you credit Ishiaki and link back here.
+[CC BY 4.0](LICENSE): use it, change it and share it, as long as you credit Ishiaki and link back here.
