@@ -2,7 +2,7 @@
 
 Launch smoke that rolls over the pad, climbs with the rocket and drifts in the wind.
 
-![The shuttle lifting off](src/RocketSmoke/img/rocket-smoke-liftoff.webp)
+<picture><source type="image/avif" srcset="src/RocketSmoke/img/rocket-smoke-liftoff.avif"><img alt="The shuttle lifting off" src="src/RocketSmoke/img/rocket-smoke-liftoff.webp"></picture>
 
 **Download:** [0.6.0](https://github.com/IshiakiZ/ksp-rocket-smoke/releases/latest) · [0.7.0 pre-release](https://github.com/IshiakiZ/ksp-rocket-smoke/releases/tag/v0.7.0-pre.1) · [SpaceDock](https://spacedock.info/mod/4681)
 
@@ -20,7 +20,7 @@ Launch smoke that rolls over the pad, climbs with the rocket and drifts in the w
 
 | In the evening | From farther away, twice as fast |
 | --- | --- |
-| ![In the evening](src/RocketSmoke/img/rocket-smoke-evening.webp) | ![From farther away, twice as fast](src/RocketSmoke/img/rocket-smoke-trail.webp) |
+| <picture><source type="image/avif" srcset="src/RocketSmoke/img/rocket-smoke-evening.avif"><img alt="In the evening" src="src/RocketSmoke/img/rocket-smoke-evening.webp"></picture> | <picture><source type="image/avif" srcset="src/RocketSmoke/img/rocket-smoke-trail.avif"><img alt="From farther away, twice as fast" src="src/RocketSmoke/img/rocket-smoke-trail.webp"></picture> |
 
 *Filmed with the 0.7.0 pre-release. All eight of my mods are on, with Scatterer, EVE and TUFX.*
 
