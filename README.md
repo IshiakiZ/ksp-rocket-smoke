@@ -22,6 +22,10 @@ Launch smoke that rolls over the pad, climbs with the rocket and drifts in the w
 | --- | --- |
 | <picture><source type="image/avif" srcset="src/RocketSmoke/img/rocket-smoke-evening.avif"><img alt="In the evening" src="src/RocketSmoke/img/rocket-smoke-evening.webp"></picture> | <picture><source type="image/avif" srcset="src/RocketSmoke/img/rocket-smoke-trail.avif"><img alt="From farther away, twice as fast" src="src/RocketSmoke/img/rocket-smoke-trail.webp"></picture> |
 
+| From the side | At night | In strong wind |
+| --- | --- | --- |
+| <picture><source type="image/avif" srcset="src/RocketSmoke/img/rocket-smoke-far.avif"><img alt="From the side" src="src/RocketSmoke/img/rocket-smoke-far.webp"></picture> | <picture><source type="image/avif" srcset="src/RocketSmoke/img/rocket-smoke-night.avif"><img alt="At night" src="src/RocketSmoke/img/rocket-smoke-night.webp"></picture> | <picture><source type="image/avif" srcset="src/RocketSmoke/img/rocket-smoke-wind.avif"><img alt="In strong wind" src="src/RocketSmoke/img/rocket-smoke-wind.webp"></picture> |
+
 *Filmed with the 0.7.0 pre-release. All eight of my mods are on, with Scatterer, EVE and TUFX.*
 
 ## You need
